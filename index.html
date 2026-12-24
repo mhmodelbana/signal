@@ -39,6 +39,26 @@
                 gap: 8px;
             }
         }
+        /* تحسين عرض السؤال على شاشات الموبايل ليظهر في صف واحد أفقي بدون التفاف */
+        @media (max-width: 640px) {
+            body {
+                padding: 8px;
+            }
+            header.bg-white,
+            main.bg-white {
+                padding: 12px;
+                margin-bottom: 12px;
+            }
+            #question-text {
+                white-space: nowrap;
+                overflow-x: auto;
+                font-size: 0.85rem;
+                padding: 10px 8px;
+                margin-bottom: 14px;
+                min-height: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+        }
         .tf-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
