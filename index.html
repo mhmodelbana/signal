@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار ECE131 Signals and Systems التفاعلي (190 سؤال)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo (Arabic) & Inter (English) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- KaTeX CSS & JS for Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+            background-color: #f8fafc;
+            min-height: 100vh;
+            color: #0f172a;
+        }
+        .ltr-text {
+            font-family: 'Inter', 'Cairo', sans-serif;
+            direction: ltr;
+            text-align: left;
+        }
+        /* شبكة 2×2 منظمة لخيارات الاختيار من متعدد: (a, b) في الصف الأول و (c, d) في الثاني */
+        .mcq-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            direction: ltr;
+        }
+        @media (max-width: 480px) {
+            .mcq-grid {
+                gap: 8px;
+            }
+        }
+        .tf-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            direction: ltr;
+        }
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px -4px rgba(14, 165, 233, 0.18);
+            border-color: #0284c7;
+        }
+        .option-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        .katex {
+            font-size: 1.05em;
+            direction: ltr;
+            unicode-bidi: isolate;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .nav-dot {
+            transition: all 0.15s ease;
+        }
+        .nav-dot:hover {
+            transform: scale(1.06);
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-6 md:p-8 flex flex-col items-center">
+
+    <div class="w-full max-w-4xl">
+        <!-- Header Card -->
+        <header class="bg-white border border-slate-200 rounded-2xl p-5 mb-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold px-2.5 py-0.5 rounded-full">ECE131</span>
+                        <span class="text-slate-500 text-xs font-medium">Full Revision Sheet • 0.7 mark / Q</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                        اختبار تفاعلي: الإشارات والأنظمة (كامل)
+                    </h1>
+                    <p class="text-slate-500 text-sm mt-0.5 ltr-text">Signals and Systems Bank — 150 MCQ + 40 True/False</p>
+                </div>
+
+                <!-- Live Score Box -->
+                <div class="flex flex-wrap items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 self-start sm:self-center">
+                    <div class="text-center">
+                        <div class="text-xs text-slate-500 font-semibold">الدرجة</div>
+                        <div class="text-base sm:text-lg font-extrabold text-amber-600" id="marks-display">0.0 / 133.0</div>
+                    </div>
+                    <div class="h-8 w-px bg-slate-200"></div>
+                    <div class="text-center">
+                        <div class="text-xs text-slate-500 font-semibold">الصحيحة</div>
+                        <div class="text-base sm:text-lg font-extrabold text-emerald-600" id="correct-count">0</div>
+                    </div>
+                    <div class="h-8 w-px bg-slate-200"></div>
+                    <div class="text-center">
+                        <div class="text-xs text-slate-500 font-semibold">الخاطئة</div>
+                        <div class="text-base sm:text-lg font-extrabold text-rose-600" id="wrong-count">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs & Filters -->
+            <div class="flex flex-wrap items-center gap-2 mt-5 pt-4 border-t border-slate-200">
+                <button onclick="setFilter('all')" id="tab-all" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-sm">
+                    الكل <span id="count-all" class="opacity-90 text-xs mr-1"></span>
+                </button>
+                <button onclick="setFilter('mcq')" id="tab-mcq" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200">
+                    Part A: MCQ <span id="count-mcq" class="opacity-85 text-xs mr-1"></span>
+                </button>
+                <button onclick="setFilter('tf')" id="tab-tf" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200">
+                    Part B: True/False <span id="count-tf" class="opacity-85 text-xs mr-1"></span>
+                </button>
+                <button onclick="setFilter('wrong')" id="tab-wrong" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200">
+                    مراجعة الأخطاء <span id="count-wrong" class="opacity-90 text-xs mr-1">(0)</span>
+                </button>
+                <button onclick="setFilter('random')" id="tab-random" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-violet-600 hover:bg-violet-500 text-white border border-violet-600 shadow-sm">
+                    🎲 اختبار عشوائي
+                </button>
+                <button onclick="toggleNavigator()" class="mr-auto px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 flex items-center gap-1.5 transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    خريطة الأسئلة
+                </button>
+            </div>
+        </header>
+
+        <!-- Collapsible Question Navigator Grid -->
+        <div id="navigator-panel" class="hidden bg-white border border-slate-200 rounded-2xl p-4 mb-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h3 class="text-sm font-bold text-slate-800">الانتقال السريع للأسئلة</h3>
+                <div class="flex items-center gap-3 text-xs text-slate-500">
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>صحيح</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>خطأ</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>لم يُجب</span>
+                </div>
+            </div>
+            <div id="navigator-grid" class="grid grid-cols-7 sm:grid-cols-10 md:grid-cols-15 gap-1.5 max-h-56 overflow-y-auto p-1">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+
+        <!-- Progress Bar & Question Counter -->
+        <div class="mb-4">
+            <div class="flex items-center justify-between text-xs sm:text-sm text-slate-600 mb-1.5 font-semibold">
+                <span id="question-indicator">السؤال 1 من 190</span>
+                <span id="progress-percent">0% مكتمل</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-300 rounded-full" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <!-- Main Quiz Card -->
+        <main class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm">
+            <!-- Random Exam Setup Panel -->
+            <div id="random-setup-panel" class="hidden py-4">
+                <div class="text-center mb-6">
+                    <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-violet-50 border border-violet-200 text-3xl mb-3">🎲</div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-1">إنشاء اختبار عشوائي مخصص</h2>
+                    <p class="text-slate-600 text-sm">حدد عدد الأسئلة من كل قسم — سيتم اختيار الأسئلة عشوائياً مع <span class="text-violet-700 font-bold">الحفاظ على نفس ترتيب الخيارات (a, b, c, d)</span>.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto mb-5">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <label for="rand-mcq-input" class="block text-sm font-bold text-indigo-700 mb-2">عدد أسئلة الاختيار من متعدد (MCQ)</label>
+                        <input type="number" id="rand-mcq-input" min="0" max="150" value="15" oninput="updateRandomSummary()"
+                            class="w-full bg-white border border-slate-300 focus:border-violet-500 focus:outline-none rounded-xl px-4 py-2.5 text-slate-900 font-bold text-lg text-center">
+                        <div class="text-xs text-slate-500 mt-1.5 text-center">المتاح: من 0 إلى 150 سؤال</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <label for="rand-tf-input" class="block text-sm font-bold text-amber-700 mb-2">عدد أسئلة الصح والخطأ (T/F)</label>
+                        <input type="number" id="rand-tf-input" min="0" max="40" value="10" oninput="updateRandomSummary()"
+                            class="w-full bg-white border border-slate-300 focus:border-violet-500 focus:outline-none rounded-xl px-4 py-2.5 text-slate-900 font-bold text-lg text-center">
+                        <div class="text-xs text-slate-500 mt-1.5 text-center">المتاح: من 0 إلى 40 سؤال</div>
+                    </div>
+                </div>
+
+                <div class="max-w-xl mx-auto bg-violet-50 border border-violet-200 rounded-xl p-4 mb-5 flex flex-wrap items-center justify-around gap-3 text-center">
+                    <div>
+                        <div class="text-xs text-slate-600 font-semibold">إجمالي الأسئلة</div>
+                        <div class="text-xl font-extrabold text-slate-900" id="rand-total-q">25 سؤال</div>
+                    </div>
+                    <div class="h-8 w-px bg-violet-200 hidden sm:block"></div>
+                    <div>
+                        <div class="text-xs text-slate-600 font-semibold">إجمالي الدرجات</div>
+                        <div class="text-xl font-extrabold text-amber-600" id="rand-total-marks">17.5 درجة</div>
+                    </div>
+                </div>
+
+                <div id="rand-error-msg" class="hidden max-w-xl mx-auto mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-bold text-center"></div>
+
+                <div class="text-center">
+                    <button onclick="startRandomExam()" class="px-8 py-3 rounded-xl text-base font-extrabold bg-violet-600 hover:bg-violet-500 text-white shadow-sm transition-all">
+                        بدء الاختبار العشوائي ←
+                    </button>
+                </div>
+            </div>
+
+            <!-- Random Exam Result Summary Panel -->
+            <div id="random-result-panel" class="hidden py-6 text-center">
+                <div class="text-5xl mb-3" id="res-emoji">🏆</div>
+                <h2 class="text-2xl font-extrabold text-slate-900 mb-1">انتهى الاختبار العشوائي!</h2>
+                <p class="text-slate-500 text-sm mb-6">إليك ملخص نتيجتك في هذا الامتحان</p>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto mb-6">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                        <div class="text-xs text-slate-500 font-semibold mb-1">الدرجة النهائية</div>
+                        <div class="text-lg font-extrabold text-amber-600" id="res-marks">0.0 / 0.0</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                        <div class="text-xs text-slate-500 font-semibold mb-1">النسبة المئوية</div>
+                        <div class="text-lg font-extrabold text-sky-600" id="res-percent">0%</div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="text-xs text-emerald-700 font-semibold mb-1">إجابات صحيحة</div>
+                        <div class="text-lg font-extrabold text-emerald-600" id="res-correct">0</div>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
+                        <div class="text-xs text-rose-700 font-semibold mb-1">إجابات خاطئة</div>
+                        <div class="text-lg font-extrabold text-rose-600" id="res-wrong">0</div>
+                    </div>
+                </div>
+                <div class="text-xs text-slate-500 mb-6" id="res-unanswered"></div>
+
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button onclick="reviewRandomMistakes()" id="btn-res-review" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white shadow-sm transition-all">
+                        مراجعة الأخطاء
+                    </button>
+                    <button onclick="openRandomSetup()" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-violet-600 hover:bg-violet-500 text-white shadow-sm transition-all">
+                        اختبار عشوائي جديد
+                    </button>
+                </div>
+            </div>
+
+            <!-- Empty state for wrong filter -->
+            <div id="empty-state" class="hidden py-12 text-center">
+                <div class="text-4xl mb-3">🎉</div>
+                <h3 class="text-lg font-bold text-slate-900 mb-1">لا توجد أخطاء لمراجعتها!</h3>
+                <p class="text-slate-500 text-sm mb-4">أجب على الأسئلة أولاً أو استمر في المذاكرة، كل إجاباتك حتى الآن صحيحة.</p>
+                <button onclick="setFilter('all')" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-sky-600 hover:bg-sky-500 text-white transition-all">
+                    العودة لجميع الأسئلة
+                </button>
+            </div>
+
+            <div id="quiz-content">
+                <!-- Question Meta -->
+                <div class="flex items-center justify-between mb-4">
+                    <span id="question-type-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                        اختيار من متعدد (MCQ)
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">0.7 mark</span>
+                        <span id="question-num-badge" class="text-xs font-semibold text-slate-500 ltr-text">
+                            Part A • Q1
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Question Text (Strict LTR) -->
+                <div id="question-text" class="ltr-text text-lg sm:text-xl font-semibold text-slate-900 leading-relaxed mb-6 min-h-[3.5rem] flex items-center overflow-x-auto">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <!-- Options Container (2x2 Grid for MCQ, 1x2 for T/F) -->
+                <div id="options-container" class="mcq-grid mb-6">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <!-- Feedback Banner -->
+                <div id="feedback-box" class="hidden rounded-xl p-3.5 mb-5 text-sm font-bold flex items-center gap-2.5 transition-all">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <!-- Navigation Footer -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
+                    <button onclick="prevQuestion()" id="btn-prev" class="px-4 sm:px-5 py-2.5 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-2">
+                        <span>→</span> السابق
+                    </button>
+
+                    <button onclick="resetQuiz()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 text-slate-600 border border-slate-300 transition-all">
+                        إعادة المحاولة
+                    </button>
+
+                    <button onclick="showRandomResult()" id="btn-finish-random" class="hidden px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-all">
+                        إنهاء وعرض النتيجة ✓
+                    </button>
+
+                    <button onclick="nextQuestion()" id="btn-next" class="px-4 sm:px-5 py-2.5 rounded-xl text-sm font-bold bg-sky-600 hover:bg-sky-500 text-white shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-2">
+                        التالي <span>←</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Summary Footer -->
+        <footer class="mt-5 text-center text-xs text-slate-500">
+            بنك أسئلة ECE131 Signals and Systems الكامل (150 MCQ + 40 T/F) • استخدم أسهم الكيبورد (يمين / يسار) للتنقل السريع
+        </footer>
+    </div>
+
+    <script>
+        const MARK_PER_Q = 0.7;
+
+        // Safe KaTeX renderer with try/catch fallback so questions ALWAYS display even if CDN fails
+        function renderMath(el) {
+            if (!el) return;
+            try {
+                if (typeof renderMathInElement === 'function') {
+                    renderMathInElement(el, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false }
+                        ],
+                        throwOnError: false
+                    });
+                }
+            } catch (e) {
+                console.warn('KaTeX rendering skipped:', e);
+            }
+        }
+
+        // Complete 150 MCQ questions from ECE131_Revision_sheet_highlighted.pdf
+        const rawMCQ = [
+            ["Discrete-time signals are defined:", "for every real value of t", "only at integer values of the index n", "only for positive values", "only for negative values", 1],
+            ["A continuous-time signal $x(t)$ is periodic with period $T_0 > 0$ if:", "$x(t+T_0) = -x(t)$", "$x(t+T_0) = x(t)$", "$x(t+T_0) = 0$", "$x(t+T_0) = x(-t)$", 1],
+            ["An odd signal satisfies:", "$x(-t) = x(t)$", "$x(-t) = -x(t)$", "$x(-t) = 1$", "$x(-t) = x(t)/2$", 1],
+            ["The energy of a continuous-time signal is:", "$\\int_{-\\infty}^{\\infty} x(t)dt$", "$\\int_{-\\infty}^{\\infty} |x(t)|^2 dt$", "$\\lim_{T\\to\\infty}\\frac{1}{2T}\\int_{-T}^{T}|x(t)|^2 dt$", "$\\sum_{n=-\\infty}^{\\infty}|x[n]|^2$", 1],
+            ["A signal is an energy signal if:", "$E = 0$", "$0 < E < \\infty$", "$E = \\infty$", "$E < 0$", 1],
+            ["The unit impulse $\\delta(t)$ satisfies:", "$\\delta(t) = 1$ for all t", "$\\delta(t) = 0$ for $t \\ne 0$ and $\\int_{-\\infty}^{\\infty}\\delta(t)dt = 1$", "$\\delta(t) = u(t)$", "$\\delta(t) = t$", 1],
+            ["The sifting property of the impulse states:", "$\\int_{-\\infty}^{\\infty} x(t)\\delta(t-t_0)dt = x(t_0)$", "$\\int_{-\\infty}^{\\infty} x(t)\\delta(t-t_0)dt = 0$", "$\\int_{-\\infty}^{\\infty} x(t)\\delta(t-t_0)dt = 1$", "$\\int_{-\\infty}^{\\infty} x(t)\\delta(t-t_0)dt = x(0)$", 0],
+            ["The derivative of the unit step $u(t)$ is:", "$r(t)$", "$\\delta(t)$", "1", "0", 1],
+            ["Time shifting $x(t-t_0)$ with $t_0 > 0$ results in:", "a left shift (advance)", "a right shift (delay)", "time reversal", "amplitude scaling", 1],
+            ["For $y(t) = x(at)$ with $|a| > 1$, the signal is:", "expanded", "compressed", "unchanged", "inverted", 1],
+            ["A signal is a power signal if:", "$P = 0$", "$0 < P < \\infty$", "$P = \\infty$", "$P < 0$", 1],
+            ["The average power of $x(t) = A\\cos(\\omega_0 t + \\phi)$ is:", "$A^2$", "$A^2/2$", "$A/2$", "$2A^2$", 1],
+            ["Classify $x(t) = e^{-2t}u(t)$ with respect to periodic/aperiodic:", "Periodic", "Aperiodic", "Both periodic and aperiodic", "Neither periodic nor aperiodic", 1],
+            ["Classify $x(t) = e^{-2t}u(t)$ with respect to even/odd:", "Even", "Odd", "Neither even nor odd", "Both even and odd", 2],
+            ["Classify $x(t) = e^{-2t}u(t)$ with respect to energy/power:", "Energy signal", "Power signal", "Both energy and power signal", "Neither energy nor power signal", 0],
+            ["Find the even component $x_e(t)$ of $x(t) = e^{-2t}u(t)$:", "$\\frac{1}{2}[e^{-2t}u(t)+e^{2t}u(-t)]$", "$\\frac{1}{2}[e^{-2t}u(t)-e^{2t}u(-t)]$", "$e^{-2t}u(t)+e^{2t}u(-t)$", "$e^{-2t}u(t)-e^{2t}u(-t)$", 0],
+            ["The energy of $x(t) = e^{-at}u(t)$, $a > 0$ is:", "$\\frac{1}{a}$", "$\\frac{1}{2a}$", "$\\frac{1}{4a}$", "$\\frac{2}{a}$", 1],
+            ["Evaluate $\\int_{-\\infty}^{\\infty} e^{-2t}u(t)\\delta(t-1)dt$:", "$e^{-2}$", "$e^{2}$", "0", "1", 0],
+            ["The derivative of $x(t) = r(t) - r(t-2)$ is:", "$u(t)-u(t-2)$", "$u(t)+u(t-2)$", "$\\delta(t)-\\delta(t-2)$", "$r(t)-r(t-2)$", 0],
+            ["Determine if $x[n] = \\cos(2n)$ is periodic:", "Periodic with fundamental period $2\\pi$", "Periodic with fundamental period $\\pi$", "Periodic with fundamental period 2", "Not periodic", 3],
+            ["The average power of $x(t) = 3\\cos(4\\pi t + \\pi/4)$ is:", "9", "$9/2$", "$3/2$", "3", 1],
+            ["Evaluate $\\int_{-\\infty}^{\\infty} \\sin(t)\\delta(t-\\pi/2)dt$:", "0", "1", "-1", "$\\pi/2$", 1],
+            ["Determine if $x[n] = \\cos(3\\pi n/4)$ is periodic. If yes, find its fundamental period:", "Not periodic", "Periodic with fundamental period 4", "Periodic with fundamental period 8", "Periodic with fundamental period $8/3$", 2],
+            ["Given a triangular pulse $x(t)$ with support [-1,1] and peak 1 at $t=0$, the transformation $y(t) = x(-2t+1)$ results in:", "A compressed, reversed triangle centered at $t=1/2$ with support [0, 1]", "An expanded, reversed triangle centered at $t=1/2$ with support [-2, 2]", "A compressed triangle centered at $t=-1/2$ with support [-1,0]", "An expanded triangle centered at $t=1$ with support [0, 2]", 0],
+            ["Given a rectangular pulse $x(t) = u(t+1)-u(t-1)$ the transformation $y(t) = x(3t+2)$ results in:", "A rectangular pulse from -1 to $-1/3$", "A rectangular pulse from $-1/3$ to $1/3$", "A rectangular pulse from $1/3$ to 1", "A rectangular pulse from -1 to 1", 0],
+            ["A static (memoryless) system has output that depends on:", "Past inputs only", "Future inputs only", "Input at the same time only", "All past and future inputs", 2],
+            ["Which of the following is a static system?", "$y(t) = x(t-1)$", "$y(t) = 2x(t)$", "$y(t) = \\int_{-\\infty}^{t}x(\\tau)d\\tau$", "$y(t) = \\frac{dx(t)}{dt}$", 1],
+            ["Which of the following is a dynamic system?", "$y(t) = 2x(t)$", "$y(t) = x^2(t)$", "$y(t) = x(t-1)$", "$y(t) = x(t)+3$", 2],
+            ["A causal system has output that depends on:", "Present and past inputs only", "Future inputs only", "Present and future inputs", "All inputs", 0],
+            ["Which of the following is a non-causal system?", "$y(t) = x(t-1)$", "$y(t) = x(t+1)$", "$y(t) = 2x(t)$", "$y(t) = x^2(t)$", 1],
+            ["Memoryless systems are always:", "Non-causal", "Causal", "Unstable", "Time-variant", 1],
+            ["A linear system satisfies:", "Superposition principle", "Only additivity", "Only homogeneity", "Neither additivity nor homogeneity", 0],
+            ["A time-invariant system satisfies:", "A time shift in input results in identical time shift in output", "The output is always constant", "The input is always constant", "The system parameters change with time", 0],
+            ["A system is BIBO stable if:", "Every bounded input produces a bounded output", "Every input produces an unbounded output", "The output is always zero", "The input is always zero", 0],
+            ["A system is invertible if:", "Distinct inputs produce distinct outputs", "Distinct inputs produce the same output", "The output is always zero", "The input is always zero", 0],
+            ["In a parallel connection of systems, the overall output is:", "$y = T_1\\{x\\} + T_2\\{x\\}$", "$y = T_1\\{x\\} \\cdot T_2\\{x\\}$", "$y = T_1\\{T_2\\{x\\}\\}$", "$y = T_1\\{x\\} - T_2\\{x\\}$", 0],
+            ["In a feedback connection, negative feedback is:", "$e = x - y_{fb}$", "$e = x + y_{fb}$", "$e = x \\cdot y_{fb}$", "$e = x / y_{fb}$", 0],
+            ["The block diagram operation for a delay is:", "$y(t) = x(t-T)$", "$y(t) = x(t)+T$", "$y(t) = x(t)\\cdot T$", "$y(t) = x(t)/T$", 0],
+            ["The block diagram operation for an integrator is:", "$y(t) = \\int x(t)dt$", "$y(t) = \\frac{dx(t)}{dt}$", "$y(t) = x(t)+x(t-1)$", "$y(t) = x(t)\\cdot x(t-1)$", 0],
+            ["Which of the following is a linear system?", "$y(t) = x^2(t)$", "$y(t) = \\cos(x(t))$", "$y(t) = 3x(t)$", "$y(t) = |x(t)|$", 2],
+            ["Which of the following is a time-variant system?", "$y(t) = x(t-1)$", "$y(t) = tx(t)$", "$y(t) = 2x(t)$", "$y(t) = x^2(t)$", 1],
+            ["Which of the following is a non-invertible system?", "$y(t) = 2x(t)$", "$y(t) = x(t-1)$", "$y(t) = x^2(t)$", "$y(t) = \\int x(t)dt$", 2],
+            ["Classify the linearity of $y(t) = 3x(t)+2$:", "Linear", "Non-linear", "Cannot be determined", "Partially linear", 1],
+            ["Test whether $y[n] = x[2n]$ is linear:", "Linear", "Non-linear", "Cannot be determined", "Partially linear", 0],
+            ["Test whether $y[n] = x[n] \\cdot x[n-1]$ is linear:", "Linear", "Non-linear", "Cannot be determined", "Partially linear", 1],
+            ["Test whether $y(t) = x(2t)$ is time-invariant:", "Time-invariant", "Time-variant", "Cannot be determined", "Partially time-invariant", 1],
+            ["Test whether $y(t) = x(t)\\cos(\\omega_0 t)$ is time-invariant:", "Time-invariant", "Time-variant", "Cannot be determined", "Partially time-invariant", 1],
+            ["Classify the time-invariance of $y[n] = x[2n]$:", "Time-invariant", "Time-variant", "Cannot be determined", "Partially time-invariant", 1],
+            ["Which of the following is a time-invariant system?", "$y(t) = tx(t)$", "$y(t) = x(2t)$", "$y(t) = x(t-1)$", "$y(t) = x(t)\\cos(\\omega_0 t)$", 2],
+            ["Test whether $y(t) = tx(t)$ is BIBO stable:", "Stable", "Unstable", "Cannot be determined", "Marginally stable", 1],
+            ["Test whether $y(t) = e^{-t}u(t) * x(t)$ is BIBO stable:", "Stable", "Unstable", "Cannot be determined", "Marginally stable", 0],
+            ["Determine whether $y[n] = x[-n]$ is causal:", "Causal", "Non-causal", "Cannot be determined", "Partially causal", 1],
+            ["Test whether $y(t) = \\int_{-\\infty}^{t}x(\\tau)d\\tau$ is causal:", "Causal", "Non-causal", "Cannot be determined", "Partially causal", 0],
+            ["Test whether $y(t) = x^2(t)$ is invertible:", "Invertible", "Non-invertible", "Cannot be determined", "Partially invertible", 1],
+            ["Find the impulse response of $y(t) = \\int_{-\\infty}^{t}x(\\tau)d\\tau$:", "$h(t) = \\delta(t)$", "$h(t) = u(t)$", "$h(t) = e^{-t}u(t)$", "$h(t) = tu(t)$", 1],
+            ["Find the inverse of $y(t) = \\int_{-\\infty}^{t}x(\\tau)d\\tau$ if it exists:", "$x(t) = \\frac{dy(t)}{dt}$ (if $y(-\\infty)=0$)", "$x(t) = y(t)/2$", "No inverse exists", "$x(t) = y(t+1)$", 0],
+            ["Test whether $y[n] = \\sum_{k=0}^{n}x[k]$ is time-invariant:", "Time-invariant", "Time-variant", "Cannot be determined", "Partially time-invariant", 1],
+            ["Classify $y[n] = x[n]+x[n-1]$ (memory, causality, linearity, TI, stability, invertibility):", "Dynamic, causal, linear, time-invariant, stable, invertible", "Static, causal, linear, time-invariant, stable, invertible", "Dynamic, non-causal, linear, time-invariant, stable, invertible", "Dynamic, causal, non-linear, time-variant, unstable, non-invertible", 0],
+            ["Classify $y[n] = x[n]-0.5y[n-1]$:", "Dynamic, causal, linear, time-invariant, stable, invertible", "Static, causal, linear, time-invariant, stable, invertible", "Dynamic, non-causal, linear, time-variant, unstable, non-invertible", "Dynamic, causal, non-linear, time-invariant, unstable, non-invertible", 0],
+            ["Classify $y(t) = x(t)\\cos(\\omega_0 t)$:", "Static, causal, linear, time-invariant, stable", "Static, causal, linear, time-variant, stable", "Dynamic, causal, linear, time-variant, stable", "Static, non-causal, non-linear, time-variant, unstable", 1],
+            ["A system is Linear Time-Invariant (LTI) if it satisfies:", "Only linearity", "Only time-invariance", "Both linearity and time-invariance", "Neither linearity nor time-invariance", 2],
+            ["The impulse response of a continuous-time LTI system is denoted as:", "$x(t)$", "$y(t)$", "$h(t)$", "$\\delta(t)$", 2],
+            ["For a CT LTI system, the output $y(t)$ for input $x(t)$ is given by:", "$y(t) = x(t)+h(t)$", "$y(t) = x(t)\\cdot h(t)$", "$y(t) = x(t)*h(t)$", "$y(t) = x(t)/h(t)$", 2],
+            ["The convolution integral for continuous-time systems is:", "$\\int_{-\\infty}^{\\infty} x(\\tau)h(t+\\tau)d\\tau$", "$\\int_{-\\infty}^{\\infty} x(\\tau)h(t-\\tau)d\\tau$", "$\\int_{-\\infty}^{\\infty} x(\\tau)h(\\tau-t)d\\tau$", "$\\int_{-\\infty}^{\\infty} x(t)h(\\tau)d\\tau$", 1],
+            ["The convolution sum for discrete-time systems is:", "$\\sum_{k=-\\infty}^{\\infty} x[k]h[n+k]$", "$\\sum_{k=-\\infty}^{\\infty} x[k]h[n-k]$", "$\\sum_{k=-\\infty}^{\\infty} x[k]h[k-n]$", "$\\sum_{k=-\\infty}^{\\infty} x[n]h[k]$", 1],
+            ["Causality condition for a CT LTI system is:", "$h(t) = 0$ for $t > 0$", "$h(t) = 0$ for $t < 0$", "$h(t) = 1$ for $t < 0$", "$h(t) = \\infty$ for $t < 0$", 1],
+            ["BIBO stability condition for a CT LTI system is:", "$\\int_{-\\infty}^{\\infty}|h(t)|dt < \\infty$", "$\\int_{-\\infty}^{\\infty}|h(t)|dt = \\infty$", "$\\int_{-\\infty}^{\\infty} h(t)dt < \\infty$", "$\\int_{-\\infty}^{\\infty} h(t)dt = 0$", 0],
+            ["BIBO stability condition for a DT LTI system is:", "$\\sum_{n=-\\infty}^{\\infty}|h[n]| < \\infty$", "$\\sum_{n=-\\infty}^{\\infty}|h[n]| = \\infty$", "$\\sum_{n=-\\infty}^{\\infty} h[n] < \\infty$", "$\\sum_{n=-\\infty}^{\\infty} h[n] = 0$", 0],
+            ["Convolution is commutative, meaning:", "$x*h = h*x$", "$x*h = -h*x$", "$x*h = 1/(h*x)$", "$x*h = h+x$", 0],
+            ["$x(t)*\\delta(t-t_0)$ equals:", "$x(t)$", "$x(t-t_0)$", "$x(t+t_0)$", "$\\delta(t)$", 1],
+            ["$x[n]*\\delta[n-n_0]$ equals:", "$x[n]$", "$x[n-n_0]$", "$x[n+n_0]$", "$\\delta[n]$", 1],
+            ["If $x$ has length $N_1$ and $h$ has length $N_2$, then $y = x*h$ has length:", "$N_1+N_2$", "$N_1+N_2-1$", "$N_1 \\cdot N_2$", "$\\max(N_1,N_2)$", 1],
+            ["If $x$ has support $[a,b]$ and $h$ has support $[c,d]$, then $y = x*h$ has support:", "$[a+c, b+d]$", "$[a-c, b-d]$", "$[a\\cdot c, b\\cdot d]$", "$[a,b]$", 0],
+            ["For series (cascade) connection of two LTI systems, the overall impulse response is:", "$h = h_1+h_2$", "$h = h_1*h_2$", "$h = h_1-h_2$", "$h = h_1/h_2$", 1],
+            ["The derivative property of convolution states:", "$\\frac{d}{dt}[x*h] = \\frac{dx}{dt}*h = x*\\frac{dh}{dt}$", "$\\frac{d}{dt}[x*h] = \\frac{dx}{dt}+\\frac{dh}{dt}$", "$\\frac{d}{dt}[x*h] = \\frac{dx}{dt}\\cdot\\frac{dh}{dt}$", "$\\frac{d}{dt}[x*h] = \\frac{dx}{dt}-\\frac{dh}{dt}$", 0],
+            ["Compute $y(t) = u(t) * e^{-at}u(t)$, $a > 0$:", "$\\frac{1-e^{-at}}{a}u(t)$", "$\\frac{1+e^{-at}}{a}u(t)$", "$\\frac{e^{-at}-1}{a}u(t)$", "$\\frac{1-e^{at}}{a}u(t)$", 0],
+            ["Compute $y[n] = u[n] * a^n u[n]$, $|a| < 1$:", "$\\frac{1-a^{n+1}}{1-a}u[n]$", "$\\frac{1+a^{n+1}}{1+a}u[n]$", "$\\frac{a^{n+1}-1}{a-1}u[n]$", "$\\frac{1-a^n}{1-a}u[n]$", 0],
+            ["Compute $y[n] = \\{1,2,3\\} * \\{1,-1\\}$:", "$\\{1,1,1,-3\\}$", "$\\{1,2,3,-3\\}$", "$\\{1,1,-1,3\\}$", "$\\{1,3,3,-3\\}$", 0],
+            ["Find $y(t) = e^{-t}u(t) * \\delta(t-2)$:", "$e^{-(t-2)}u(t-2)$", "$e^{-(t+2)}u(t+2)$", "$e^{-t}u(t-2)$", "$e^{-t}u(t)$", 0],
+            ["Find $y[n] = a^n u[n] * \\delta[n-3]$:", "$a^{n-3}u[n-3]$", "$a^{n+3}u[n+3]$", "$a^n u[n-3]$", "$a^n u[n]$", 0],
+            ["System with $h(t) = e^{-2t}u(t)$ is:", "Causal and BIBO stable", "Causal but NOT BIBO stable", "NOT causal but BIBO stable", "NOT causal and NOT BIBO stable", 0],
+            ["System with $h[n] = 2^n u[n]$ is:", "Causal but NOT BIBO stable", "Causal and BIBO stable", "NOT causal but BIBO stable", "NOT causal and NOT BIBO stable", 0],
+            ["Compute $y[n] = \\{1,-2,1\\} * \\{1,1\\}$:", "$\\{1,-1,-1,1\\}$", "$\\{1,2,1,1\\}$", "$\\{1,-1,1,-1\\}$", "$\\{1,1,-1,-1\\}$", 0],
+            ["System with $h(t) = e^{2t}u(-t)$ is:", "NOT causal but BIBO stable", "Causal and BIBO stable", "Causal but NOT BIBO stable", "NOT causal and NOT BIBO stable", 0],
+            ["Overall impulse response of two systems in series with $h_1(t)=\\delta(t-1)$ and $h_2(t)=e^{-t}u(t)$:", "$e^{-(t-1)}u(t-1)$", "$e^{-(t+1)}u(t+1)$", "$e^{-t}u(t-1)$", "$e^{-t}u(t)$", 0],
+            ["Overall impulse response of two systems in parallel with $h_1[n]=\\delta[n]$ and $h_2[n]=\\delta[n-1]$:", "$\\delta[n]+\\delta[n-1]$", "$\\delta[n]*\\delta[n-1]$", "$\\delta[n]-\\delta[n-1]$", "$\\delta[n-1]$", 0],
+            ["Compute $y[n] = (u[n]-u[n-3]) * (u[n]-u[n-2])$:", "$\\{1,2,2,1\\}$", "$\\{1,1,1,1\\}$", "$\\{1,2,3,1\\}$", "$\\{1,2,2,2\\}$", 0],
+            ["Compute $y(t) = e^{-2t}u(t) * e^{-3t}u(t)$:", "$(e^{-2t}-e^{-3t})u(t)$", "$(e^{-3t}-e^{-2t})u(t)$", "$(e^{-2t}+e^{-3t})u(t)$", "$e^{-5t}u(t)$", 0],
+            ["Compute $y[n] = (0.5)^n u[n] * (0.3)^n u[n]$:", "$\\frac{(0.5)^{n+1}-(0.3)^{n+1}}{0.5-0.3}u[n]$", "$\\frac{(0.5)^n-(0.3)^n}{0.5-0.3}u[n]$", "$\\frac{(0.5)^{n+1}+(0.3)^{n+1}}{0.5+0.3}u[n]$", "$(0.8)^n u[n]$", 0],
+            ["Compute $y(t) = (u(t)-u(t-2)) * (u(t)-u(t-1))$:", "A trapezoidal pulse with support [0, 3]", "A rectangular pulse with support [0, 3]", "A triangular pulse with support [0, 3]", "A sinc function", 0],
+            ["The magnitude spectrum of a periodic signal is:", "An odd function of k", "An even function of k", "Neither even nor odd", "Always constant", 1],
+            ["Parseval's theorem for periodic signals states that the average power equals:", "$\\sum_{k=-\\infty}^{\\infty}|X_k|$", "$\\sum_{k=-\\infty}^{\\infty}|X_k|^2$", "$\\sum_{k=-\\infty}^{\\infty}X_k$", "$\\sum_{k=-\\infty}^{\\infty}k|X_k|^2$", 1],
+            ["For a square wave with half-wave symmetry, the Fourier series contains:", "Only even harmonics", "Only odd harmonics", "All harmonics", "Only the DC component", 1],
+            ["The Fourier transform of an impulse $\\delta(t)$ is:", "$2\\pi\\delta(\\omega)$", "1", "$1/(j\\omega)$", "$\\pi\\delta(\\omega)+1/(j\\omega)$", 1],
+            ["The Fourier transform of the unit step $u(t)$ is:", "1", "$1/(j\\omega)$", "$\\pi\\delta(\\omega)+1/(j\\omega)$", "$2\\pi\\delta(\\omega)$", 2],
+            ["The Fourier transform of $e^{-at}u(t)$ for $a > 0$ is:", "$\\frac{1}{a-j\\omega}$", "$\\frac{1}{a+j\\omega}$", "$\\frac{a}{a+j\\omega}$", "$\\frac{j\\omega}{a+j\\omega}$", 1],
+            ["The Fourier transform of a rectangular pulse $\\text{rect}(t/\\tau)$ is:", "A rectangular function", "A sinc function", "An impulse", "A step function", 1],
+            ["If $x(t) \\leftrightarrow X(j\\omega)$, then $x(t-t_0) \\leftrightarrow$:", "$X(j\\omega)e^{j\\omega t_0}$", "$X(j\\omega)e^{-j\\omega t_0}$", "$X(j(\\omega-t_0))$", "$X(j\\omega)+t_0$", 1],
+            ["The convolution property of the Fourier transform states that $x(t)*h(t) \\leftrightarrow$:", "$X(j\\omega)+H(j\\omega)$", "$X(j\\omega)H(j\\omega)$", "$X(j\\omega)*H(j\\omega)$", "$\\frac{1}{2\\pi}X(j\\omega)H(j\\omega)$", 1],
+            ["The frequency response of an LTI system with impulse response $h(t)$ is:", "$\\int_{-\\infty}^{\\infty} h(t)e^{j\\omega t}dt$", "$\\int_{-\\infty}^{\\infty} h(t)e^{-j\\omega t}dt$", "$\\int_{-\\infty}^{\\infty} h(t)dt$", "$\\int_{-\\infty}^{\\infty} h(t)\\cos(\\omega t)dt$", 1],
+            ["An ideal low-pass filter has an impulse response that is:", "A rectangular function", "A sinc function", "An impulse", "A step function", 1],
+            ["Ideal filters are not physically realizable because:", "They have infinite gain", "Their impulse response is non-causal", "They are unstable", "They require infinite power", 1],
+            ["If $x(t) \\leftrightarrow X(j\\omega)$, then $x(at) \\leftrightarrow$:", "$aX(ja\\omega)$", "$\\frac{1}{|a|}X(\\frac{j\\omega}{a})$", "$X(j\\omega/a)$", "$|a|X(ja\\omega)$", 1],
+            ["For a sinusoidal input $x(t) = A\\cos(\\omega_0 t)$ to an LTI system, the steady-state output is:", "$A|H(j\\omega_0)|\\cos(\\omega_0 t)$", "$A|H(j\\omega_0)|\\cos(\\omega_0 t + \\angle H(j\\omega_0))$", "$A\\cos(\\omega_0 t + \\angle H(j\\omega_0))$", "$A|H(j\\omega_0)|\\sin(\\omega_0 t)$", 1],
+            ["The CTFT of $x(t) = e^{-3|t|}$ is:", "$\\frac{6}{9+\\omega^2}$", "$\\frac{3}{9+\\omega^2}$", "$\\frac{6}{9-\\omega^2}$", "$\\frac{1}{3+j\\omega}$", 0],
+            ["The Fourier transform of $x(t) = \\text{rect}(t/\\tau)$ is:", "$\\tau\\,\\text{sinc}(\\frac{\\omega\\tau}{2\\pi}) = \\tau\\frac{\\sin(\\omega\\tau/2)}{\\omega\\tau/2}$", "$\\frac{1}{\\tau}\\text{sinc}(\\frac{\\omega\\tau}{2\\pi})$", "$\\tau\\,\\text{sinc}(\\omega\\tau)$", "$\\text{rect}(\\omega/\\tau)$", 0],
+            ["Verifying Parseval's theorem for $x(t) = e^{-at}u(t)$, $a > 0$, the energy is:", "$E = \\frac{1}{2a}$ in both domains", "$E = \\frac{1}{a}$ in both domains", "$E = \\frac{1}{a^2}$ in both domains", "$E = \\frac{\\pi}{2a}$ in both domains", 0],
+            ["For $\\dot{y}+2y = x$, $H(j\\omega)$ and steady-state response to $x(t) = \\cos(2t)$ are:", "$H(j\\omega)=\\frac{1}{2+j\\omega}$, $y_{ss}(t)=\\frac{1}{2\\sqrt{2}}\\cos(2t-\\pi/4)$", "$H(j\\omega)=\\frac{1}{2-j\\omega}$, $y_{ss}(t)=\\frac{1}{2\\sqrt{2}}\\cos(2t+\\pi/4)$", "$H(j\\omega)=\\frac{2}{2+j\\omega}$, $y_{ss}(t)=\\frac{1}{\\sqrt{2}}\\cos(2t-\\pi/4)$", "$H(j\\omega)=\\frac{1}{2+j\\omega}$, $y_{ss}(t)=\\frac{1}{2\\sqrt{2}}\\sin(2t-\\pi/4)$", 0],
+            ["Output of $h(t)=e^{-2t}u(t)$ driven by $x(t)=\\text{rect}(t)$ has Fourier transform:", "$Y(j\\omega)=\\frac{\\text{sinc}(\\omega/2\\pi)}{2+j\\omega}$", "$Y(j\\omega)=\\frac{\\text{sinc}(\\omega/2\\pi)}{2-j\\omega}$", "$Y(j\\omega)=\\text{sinc}(\\omega/2\\pi)(2+j\\omega)$", "$Y(j\\omega)=\\frac{1}{2+j\\omega}$", 0],
+            ["For $\\ddot{y}+3\\dot{y}+2y = x$, the frequency response $H(j\\omega)$ is:", "$\\frac{1}{(2-\\omega^2)+3j\\omega}$", "$\\frac{1}{(2+\\omega^2)+3j\\omega}$", "$\\frac{1}{(2-\\omega^2)-3j\\omega}$", "$\\frac{3j\\omega}{(2-\\omega^2)+3j\\omega}$", 0],
+            ["The Fourier transform of $x(t) = \\cos(\\omega_0 t)$ is:", "$\\pi[\\delta(\\omega-\\omega_0)+\\delta(\\omega+\\omega_0)]$", "$2\\pi[\\delta(\\omega-\\omega_0)+\\delta(\\omega+\\omega_0)]$", "$\\pi[\\delta(\\omega-\\omega_0)-\\delta(\\omega+\\omega_0)]$", "$\\frac{1}{2}[\\delta(\\omega-\\omega_0)+\\delta(\\omega+\\omega_0)]$", 0],
+            ["The CTFT of $x(t) = e^{-2t}u(t-1)$ is:", "$\\frac{e^{-(2+j\\omega)}}{2+j\\omega}$", "$\\frac{e^{-(2-j\\omega)}}{2-j\\omega}$", "$\\frac{e^{-2}}{2+j\\omega}$", "$\\frac{e^{-j\\omega}}{2+j\\omega}$", 0],
+            ["Fourier transform of $x(t) = \\text{rect}((t-2)/3)$ is:", "$3\\,\\text{sinc}(\\frac{3\\omega}{2\\pi})e^{-j2\\omega}$", "$3\\,\\text{sinc}(\\frac{3\\omega}{2\\pi})e^{j2\\omega}$", "$\\text{sinc}(\\frac{3\\omega}{2\\pi})e^{-j2\\omega}$", "$3\\,\\text{sinc}(\\frac{\\omega}{2\\pi})e^{-j2\\omega}$", 0],
+            ["Verifying Parseval's theorem for $x(t) = \\text{rect}(t/\\tau)$, the energy is:", "$E = \\tau$ in both domains", "$E = \\tau/2$ in both domains", "$E = 1/\\tau$ in both domains", "$E = \\tau^2$ in both domains", 0],
+            ["For $\\dddot{y}+2\\ddot{y}+3\\dot{y}+y = x$, $H(j\\omega)$ is:", "$\\frac{1}{(j\\omega)^3+2(j\\omega)^2+3(j\\omega)+1}$", "$\\frac{1}{(j\\omega)^3-2(j\\omega)^2+3(j\\omega)-1}$", "$\\frac{j\\omega}{(j\\omega)^3+2(j\\omega)^2+3(j\\omega)+1}$", "$\\frac{1}{3(j\\omega)+1}$", 0],
+            ["The energy of $x(t) = e^{-4t}u(t)$ via time-domain and Parseval's relation is:", "$E = \\frac{1}{8}$ in both domains", "$E = \\frac{1}{4}$ in both domains", "$E = \\frac{1}{16}$ in both domains", "$E = \\frac{\\pi}{8}$ in both domains", 0],
+            ["Exponential Fourier series coefficients of the square wave ($1$ for $0<t<T_0/2$, $-1$ for $T_0/2<t<T_0$):", "$X_k = \\frac{1}{jk\\pi}(1-(-1)^k)$ ($0$ for even k, $\\frac{2}{jk\\pi}$ for odd k)", "$X_k = \\frac{1}{k\\pi}(1-(-1)^k)$", "$X_k = \\frac{2}{jk\\pi}$ for all k", "$X_k = \\frac{1}{jk\\pi}$ for all k", 0],
+            ["Exponential Fourier series coefficients of periodic pulse train with amplitude A and duty cycle $\\tau/T_0 = 0.25$:", "$X_k = \\frac{A}{4}\\text{sinc}(\\frac{k}{4})$", "$X_k = A\\,\\text{sinc}(\\frac{k}{4})$", "$X_k = \\frac{A}{4}\\text{sinc}(4k)$", "$X_k = \\frac{A}{2}\\text{sinc}(\\frac{k}{2})$", 0],
+            ["Impulse response of an ideal band-pass filter with passband [2, 5] rad/s is:", "$\\frac{1}{\\pi t}[\\sin(5t)-\\sin(2t)]$", "$\\frac{1}{\\pi t}[\\sin(5t)+\\sin(2t)]$", "$\\frac{1}{2\\pi t}[\\cos(5t)-\\cos(2t)]$", "$\\frac{5}{\\pi}\\text{sinc}(\\frac{5t}{\\pi})-\\frac{2}{\\pi}\\text{sinc}(\\frac{2t}{\\pi})$", 0],
+            ["Using duality, the Fourier transform of $x(t) = \\text{sinc}(t/\\pi)$ is:", "$\\pi\\,\\text{rect}(\\omega/2)$", "$\\text{rect}(\\omega/2)$", "$2\\pi\\,\\text{rect}(\\omega)$", "$\\pi\\,\\text{rect}(\\omega)$", 0],
+            ["The DTFT of a discrete-time signal $x[n]$ is defined as:", "$\\sum_{n=-\\infty}^{\\infty} x[n]e^{j\\omega n}$", "$\\sum_{n=-\\infty}^{\\infty} x[n]e^{-j\\omega n}$", "$\\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} x[n]e^{-j\\omega n}d\\omega$", "$\\sum_{n=0}^{\\infty} x[n]e^{-j\\omega n}$", 1],
+            ["The inverse DTFT is given by:", "$\\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} X(\\omega)e^{-j\\omega n}d\\omega$", "$\\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} X(\\omega)e^{j\\omega n}d\\omega$", "$\\int_{-\\pi}^{\\pi} X(\\omega)e^{j\\omega n}d\\omega$", "$\\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} X(\\omega)e^{j\\omega n}d\\omega$", 1],
+            ["The DTFT of $\\delta[n]$ is:", "0", "1", "$2\\pi\\delta(\\omega)$", "$e^{-j\\omega}$", 1],
+            ["The DTFT of $h[n] = a^n u[n]$ exists for:", "$|a| > 1$", "$|a| < 1$", "$|a| = 1$", "all a", 1],
+            ["The DTFT is periodic with period:", "$\\pi$", "$2\\pi$", "$4\\pi$", "$\\pi/2$", 1],
+            ["If $y[n] = x[n-n_0]$, then $Y(\\omega)$ equals:", "$X(\\omega)e^{j\\omega n_0}$", "$X(\\omega)e^{-j\\omega n_0}$", "$X(\\omega-n_0)$", "$X(\\omega)+n_0$", 1],
+            ["The bilateral Z-transform is defined as:", "$\\sum_{n=0}^{\\infty} h[n]z^{-n}$", "$\\sum_{n=-\\infty}^{\\infty} h[n]z^{-n}$", "$\\sum_{n=-\\infty}^{\\infty} h[n]z^{n}$", "$\\sum_{n=0}^{\\infty} h[n]z^{n}$", 1],
+            ["The unilateral Z-transform is used when $h[n]$ is:", "anti-causal", "causal", "periodic", "even", 1],
+            ["A zero of $H(z)$ is a value of $z$ in the finite z-plane for which:", "$H(z) = 0$", "$H(z) \\to \\infty$", "$H(z) = 1$", "$H(z)$ diverges", 0],
+            ["In a pole-zero plot, poles and zeros are denoted respectively by:", "o and x", "x and o", "+ and -", "x and x", 1],
+            ["The unit circle in the z-plane is defined by:", "$|z| = \\infty$", "$|z| = 1$", "$|z| = 0$", "$\\text{Re}(z) = 0$", 1],
+            ["The poles and zeros of $H(z)$ are collectively called:", "roots", "singularities", "residues", "coefficients", 1],
+            ["The DTFT of $h[n] = \\delta[n+1]+\\delta[n]+\\delta[n-1]$ is:", "$1+2\\cos\\omega$", "$2\\cos\\omega$", "$1+2\\sin\\omega$", "3", 0],
+            ["The DTFT of $x[n] = 1$ (constant) is:", "1", "$2\\pi\\sum_{k=-\\infty}^{\\infty}\\delta(\\omega-2\\pi k)$", "$\\delta(\\omega)$", "$2\\pi$", 1],
+            ["If $y[n] = x[n]\\cos(\\omega_0 n)$, then $Y(\\omega)$ equals:", "$\\frac{1}{2}X(\\omega-\\omega_0)+\\frac{1}{2}X(\\omega+\\omega_0)$", "$X(\\omega-\\omega_0)+X(\\omega+\\omega_0)$", "$\\frac{1}{2}X(\\omega-\\omega_0)-\\frac{1}{2}X(\\omega+\\omega_0)$", "$X(\\omega)\\cos\\omega_0$", 0],
+            ["If $y[n] = x[n]w[n]$, then $Y(\\omega)$ equals:", "$X(\\omega)W(\\omega)$", "$\\frac{1}{2\\pi}X(\\omega)*W(\\omega)$", "$X(\\omega)+W(\\omega)$", "$2\\pi X(\\omega)*W(\\omega)$", 1],
+            ["The Z-transform of $h[n] = a^n u[n]$ is:", "$\\frac{1}{1-az^{-1}}, |z|>|a|$", "$\\frac{1}{1-az^{-1}}, |z|<|a|$", "$\\frac{1}{1+az^{-1}}, |z|>|a|$", "$\\frac{z}{z+a}, |z|>|a|$", 0],
+            ["The ROC of $H(z) = \\frac{z}{z-a}$ for a right-sided sequence is:", "$|z| < |a|$", "$|z| > |a|$", "$|z| = |a|$", "the entire z-plane", 1],
+            ["The DTFT of $\\cos(\\omega_0 n)$ consists of:", "a single impulse at $\\omega_0$", "impulses at $\\pm\\omega_0$ (plus $2\\pi k$ repetitions)", "a constant", "a sinc function", 1],
+            ["The DTFT of $\\sin(\\omega_0 n)$ involves impulses weighted by:", "$\\pm\\pi$ real", "$\\pm\\pi j$", "$2\\pi$", "1", 1],
+            ["The DTFT of $x[n] = u[n]-u[n-4]$ is:", "$\\frac{1-e^{-j4\\omega}}{1-e^{-j\\omega}}$", "$\\frac{1-e^{j4\\omega}}{1-e^{j\\omega}}$", "$\\frac{1}{1-e^{-j\\omega}}$", "4", 0],
+            ["The inverse DTFT of $X(\\omega) = \\cos\\omega$ is:", "$\\frac{1}{2}\\delta[n-1]+\\frac{1}{2}\\delta[n+1]$", "$\\delta[n-1]+\\delta[n+1]$", "$\\frac{1}{2}\\delta[n]$", "$\\cos n$", 0],
+            ["Using linearity, the DTFT of $x[n] = 2\\delta[n]+\\delta[n-1]$ is:", "$2+e^{-j\\omega}$", "$2+e^{j\\omega}$", "$2e^{-j\\omega}$", "$1+2e^{-j\\omega}$", 0],
+            ["The DTFT of $x[n] = 2^n u[n]$:", "exists and equals $\\frac{1}{1-2e^{-j\\omega}}$", "does not exist because $|2|>1$", "exists and equals $\\frac{1}{1+2e^{-j\\omega}}$", "exists only at $\\omega=0$", 1],
+            ["The poles and zeros of $H(z) = \\frac{z-2}{z^2-0.5z}$ are:", "zero at $z=2$; poles at $z=0$ and $z=0.5$", "zero at $z=0.5$; poles at $z=2$ and $z=0$", "zero at $z=2$; pole at $z=0.5$ only", "zero at $z=0$; poles at $z=2$ and $z=0.5$", 0],
+            ["The Z-transform and ROC of $h[n] = (1/3)^n u[n]$ are:", "$\\frac{z}{z-1/3}, |z|>1/3$", "$\\frac{z}{z-1/3}, |z|<1/3$", "$\\frac{z}{z+1/3}, |z|>1/3$", "$\\frac{1}{1-3z^{-1}}$", 0],
+            ["For $H(z) = \\frac{z}{z-0.5}$ (causal), the ROC and the unit circle are:", "$|z|>0.5$; the unit circle is included", "$|z|<0.5$; the unit circle is included", "$|z|>0.5$; the unit circle is not included", "$|z|<0.5$; the unit circle is not included", 0],
+            ["Given $H(z) = \\frac{1}{1-0.8z^{-1}}$, the causal $h[n]$ is:", "$(0.8)^n u[n]$", "$(-0.8)^n u[n]$", "$(0.8)^n u[-n]$", "$\\delta[n]+0.8\\delta[n-1]$", 0],
+            ["The DTFT of $x[n] = (0.5)^n \\cos(3n)u[n]$ is:", "$\\frac{1-0.5e^{-j\\omega}\\cos 3}{1-e^{-j\\omega}\\cos 3+0.25e^{-2j\\omega}}$", "$\\frac{1-0.5e^{-j\\omega}\\cos 3}{1-2(0.5)e^{-j\\omega}\\cos 3+0.25e^{-2j\\omega}}$", "$\\frac{0.5e^{-j\\omega}\\sin 3}{1-2(0.5)e^{-j\\omega}\\cos 3+0.25e^{-2j\\omega}}$", "$\\frac{1}{1-0.5e^{-j\\omega}}$", 1],
+            ["Using modulation, the DTFT of $x[n] = \\cos(4n)\\cdot u[n]$ contains:", "impulses at $\\omega=\\pm 4$ (plus $2\\pi k$ repetitions) and a term involving $U(\\omega\\mp 4)$", "a single impulse at $\\omega=0$", "no impulses at all", "only a constant", 0]
+        ];
+
+        // Complete 40 True/False questions from ECE131_Revision_sheet_highlighted.pdf
+        const rawTF = [
+            ["Discrete-time signals are denoted by $x[n]$ using square brackets.", "T"],
+            ["An odd signal satisfies $x(-t)=-x(t)$.", "T"],
+            ["The unit impulse $\\delta(t)$ has unit area.", "T"],
+            ["A signal can be both an energy signal and a power signal at the same time.", "F"],
+            ["The sifting property states that $\\int_{-\\infty}^{\\infty} x(t)\\delta(t-t_0)dt = x(0)$.", "F"],
+            ["The average power of $A\\cos(\\omega_0 t+\\phi)$ is $A^2$.", "F"],
+            ["A static system has memory.", "F"],
+            ["A causal system can depend on future inputs.", "F"],
+            ["A linear system satisfies the superposition principle.", "T"],
+            ["$y(t) = tx(t)$ is a time-invariant system.", "F"],
+            ["$y(t) = tx(t)$ is a stable system.", "F"],
+            ["$y(t) = x^2(t)$ is an invertible system.", "F"],
+            ["A system can be causal but unstable.", "T"],
+            ["A system can be linear but time-variant.", "T"],
+            ["An LTI system is completely characterized by its impulse response.", "T"],
+            ["Convolution is commutative, so $x*h = h*x$.", "T"],
+            ["$x(t)*\\delta(t) = x(t)$.", "T"],
+            ["BIBO stability for a CT system requires $\\int_{-\\infty}^{\\infty}|h(t)|dt < \\infty$.", "T"],
+            ["$x[n]*\\delta[n-n_0] = x[n+n_0]$.", "F"],
+            ["If $x$ has length $N_1$ and $h$ has length $N_2$, then $y = x*h$ has length $N_1+N_2$.", "F"],
+            ["BIBO stability for a DT system requires $\\sum_{n=-\\infty}^{\\infty}|h[n]| < \\infty$.", "T"],
+            ["For causal sequences, $y[n] = \\sum_{k=0}^{n} x[k]h[n-k]$.", "T"],
+            ["The fundamental frequency is $f_0 = 1/T_0$.", "T"],
+            ["The DC component corresponds to $k=0$.", "T"],
+            ["Convolution in time corresponds to multiplication in frequency.", "T"],
+            ["For a real signal, $|X_k| = |X_{-k}|$.", "T"],
+            ["A square wave with half-wave symmetry contains only even harmonics.", "F"],
+            ["Differentiation in time corresponds to multiplication by $j\\omega$ in frequency.", "T"],
+            ["Complex exponentials are eigenfunctions of LTI systems.", "T"],
+            ["A wider rectangular pulse in time produces a wider spectrum in frequency.", "F"],
+            ["The DTFT of a discrete-time signal is always periodic with period $2\\pi$.", "T"],
+            ["The DTFT of $\\delta[n]$ is a constant equal to 1 for all $\\omega$.", "T"],
+            ["Time shifting a sequence by $n_0$ multiplies its DTFT by $e^{-j\\omega n_0}$.", "T"],
+            ["Convolution in time corresponds to multiplication in frequency for the DTFT.", "T"],
+            ["Absolute summability is a necessary and sufficient condition for the existence of the DTFT.", "T"],
+            ["The DTFT of $a^n u[n]$ exists for $|a| > 1$.", "F"],
+            ["Multiplication in time corresponds to multiplication in frequency for the DTFT.", "F"],
+            ["The Z-transform of $a^n u[n]$ is $\\frac{z}{z-a}$ with ROC $|z|>|a|$.", "T"],
+            ["The Z-transform $H(z) = \\frac{1}{1-az^{-1}}$ can be written as $\\frac{z}{z-a}$.", "T"],
+            ["The inverse DTFT of $4\\cos 2\\omega + 2\\cos 4\\omega$ is $2\\delta[n+2]+\\delta[n+4]+2\\delta[n-2]+\\delta[n-4]$.", "T"]
+        ];
+
+        const keys = ['a', 'b', 'c', 'd'];
+        const questionsData = [
+            ...rawMCQ.map((item, i) => ({
+                id: `A${i + 1}`,
+                type: 'mcq',
+                q: item[0],
+                opts: { a: item[1], b: item[2], c: item[3], d: item[4] },
+                ans: keys[item[5]]
+            })),
+            ...rawTF.map((item, i) => ({
+                id: `B${i + 1}`,
+                type: 'tf',
+                q: item[0],
+                ans: item[1]
+            }))
+        ];
+
+        // App State
+        let currentFilter = 'all';
+        let filteredQuestions = [...questionsData];
+        let currentIndex = 0;
+        let userAnswers = {};
+        let randomExamQuestions = [];
+        let randomAnswers = {};
+        let isRandomExamActive = false;
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function updateRandomSummary() {
+            const mcqVal = parseInt(document.getElementById('rand-mcq-input').value, 10) || 0;
+            const tfVal = parseInt(document.getElementById('rand-tf-input').value, 10) || 0;
+            const total = Math.max(0, mcqVal) + Math.max(0, tfVal);
+            document.getElementById('rand-total-q').textContent = `${total} سؤال`;
+            document.getElementById('rand-total-marks').textContent = `${(total * MARK_PER_Q).toFixed(1)} درجة`;
+            document.getElementById('rand-error-msg').classList.add('hidden');
+        }
+
+        function openRandomSetup() {
+            isRandomExamActive = false;
+            document.getElementById('quiz-content').classList.add('hidden');
+            document.getElementById('empty-state').classList.add('hidden');
+            document.getElementById('random-result-panel').classList.add('hidden');
+            document.getElementById('random-setup-panel').classList.remove('hidden');
+            document.getElementById('btn-finish-random').classList.add('hidden');
+            updateRandomSummary();
+        }
+
+        function startRandomExam() {
+            const mcqVal = parseInt(document.getElementById('rand-mcq-input').value, 10);
+            const tfVal = parseInt(document.getElementById('rand-tf-input').value, 10);
+            const errEl = document.getElementById('rand-error-msg');
+
+            if (isNaN(mcqVal) || mcqVal < 0 || mcqVal > 150) {
+                errEl.textContent = 'يرجى إدخال عدد أسئلة MCQ بين 0 و 150.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if (isNaN(tfVal) || tfVal < 0 || tfVal > 40) {
+                errEl.textContent = 'يرجى إدخال عدد أسئلة الصح والخطأ بين 0 و 40.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if (mcqVal + tfVal <= 0) {
+                errEl.textContent = 'يجب أن يكون إجمالي عدد الأسئلة أكبر من 0.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            errEl.classList.add('hidden');
+            const mcqPool = questionsData.filter(q => q.type === 'mcq');
+            const tfPool = questionsData.filter(q => q.type === 'tf');
+
+            // اختيار الأسئلة عشوائياً مع الحفاظ التام على ترتيب الخيارات الأصلي (a, b, c, d)
+            const pickedMCQ = shuffleArray(mcqPool).slice(0, mcqVal);
+            const pickedTF = shuffleArray(tfPool).slice(0, tfVal);
+
+            randomExamQuestions = [...pickedMCQ, ...pickedTF];
+            randomAnswers = {};
+            filteredQuestions = randomExamQuestions;
+            currentIndex = 0;
+            isRandomExamActive = true;
+
+            document.getElementById('random-setup-panel').classList.add('hidden');
+            document.getElementById('random-result-panel').classList.add('hidden');
+            document.getElementById('btn-finish-random').classList.remove('hidden');
+            renderQuestion();
+            renderNavigator();
+        }
+
+        function showRandomResult() {
+            let correct = 0, wrong = 0, unanswered = 0;
+            randomExamQuestions.forEach(q => {
+                if (randomAnswers[q.id] === undefined) unanswered++;
+                else if (randomAnswers[q.id] === q.ans) correct++;
+                else wrong++;
+            });
+            const total = randomExamQuestions.length;
+            const totalMarks = (total * MARK_PER_Q).toFixed(1);
+            const earnedMarks = (correct * MARK_PER_Q).toFixed(1);
+            const pct = total ? Math.round((correct / total) * 100) : 0;
+
+            document.getElementById('res-marks').textContent = `${earnedMarks} / ${totalMarks}`;
+            document.getElementById('res-percent').textContent = `${pct}%`;
+            document.getElementById('res-correct').textContent = correct;
+            document.getElementById('res-wrong').textContent = wrong;
+            document.getElementById('res-unanswered').textContent = unanswered > 0 ? `عدد الأسئلة غير المجاب عليها: ${unanswered}` : 'لقد أجبت على جميع الأسئلة!';
+            document.getElementById('res-emoji').textContent = pct >= 85 ? '🏆' : (pct >= 60 ? '🎉' : '📚');
+            document.getElementById('btn-res-review').style.display = wrong > 0 ? 'inline-block' : 'none';
+
+            document.getElementById('quiz-content').classList.add('hidden');
+            document.getElementById('random-result-panel').classList.remove('hidden');
+        }
+
+        function reviewRandomMistakes() {
+            const mistakes = randomExamQuestions.filter(q => randomAnswers[q.id] !== undefined && randomAnswers[q.id] !== q.ans);
+            if (mistakes.length === 0) return;
+            filteredQuestions = mistakes;
+            currentIndex = 0;
+            document.getElementById('random-result-panel').classList.add('hidden');
+            renderQuestion();
+            renderNavigator();
+        }
+
+        function getActiveAnswers() {
+            return (currentFilter === 'random' && isRandomExamActive) ? randomAnswers : userAnswers;
+        }
+
+        function getWrongQuestions() {
+            return questionsData.filter(q => userAnswers[q.id] !== undefined && userAnswers[q.id] !== q.ans);
+        }
+
+        function updateCounts() {
+            const mcqCount = questionsData.filter(q => q.type === 'mcq').length;
+            const tfCount = questionsData.filter(q => q.type === 'tf').length;
+            const wrongCount = getWrongQuestions().length;
+            document.getElementById('count-all').textContent = `(${questionsData.length})`;
+            document.getElementById('count-mcq').textContent = `(${mcqCount})`;
+            document.getElementById('count-tf').textContent = `(${tfCount})`;
+            document.getElementById('count-wrong').textContent = `(${wrongCount})`;
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            isRandomExamActive = false;
+
+            document.getElementById('random-setup-panel').classList.add('hidden');
+            document.getElementById('random-result-panel').classList.add('hidden');
+            document.getElementById('btn-finish-random').classList.add('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.id === 'tab-wrong') {
+                    btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200';
+                } else if (btn.id === 'tab-random') {
+                    btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200';
+                } else {
+                    btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200';
+                }
+            });
+
+            const activeTab = document.getElementById(`tab-${filter}`);
+            if (filter === 'wrong') {
+                activeTab.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-rose-600 text-white shadow-sm';
+            } else if (filter === 'random') {
+                activeTab.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-violet-600 text-white shadow-sm';
+                openRandomSetup();
+                return;
+            } else {
+                activeTab.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-sky-600 text-white shadow-sm';
+            }
+
+            if (filter === 'all') filteredQuestions = [...questionsData];
+            else if (filter === 'wrong') filteredQuestions = getWrongQuestions();
+            else filteredQuestions = questionsData.filter(q => q.type === filter);
+
+            currentIndex = 0;
+            renderQuestion();
+            renderNavigator();
+        }
+
+        function updateStats() {
+            const answersMap = getActiveAnswers();
+            const pool = (currentFilter === 'random' && isRandomExamActive) ? randomExamQuestions : questionsData;
+
+            let correctAll = 0;
+            let wrongAll = 0;
+            let answeredFiltered = 0;
+
+            pool.forEach(q => {
+                if (answersMap[q.id] !== undefined) {
+                    if (answersMap[q.id] === q.ans) correctAll++;
+                    else wrongAll++;
+                }
+            });
+
+            filteredQuestions.forEach(q => {
+                if (answersMap[q.id] !== undefined) answeredFiltered++;
+            });
+
+            const totalMarks = (pool.length * MARK_PER_Q).toFixed(1);
+            const earnedMarks = (correctAll * MARK_PER_Q).toFixed(1);
+
+            document.getElementById('marks-display').textContent = `${earnedMarks} / ${totalMarks}`;
+            document.getElementById('correct-count').textContent = correctAll;
+            document.getElementById('wrong-count').textContent = wrongAll;
+
+            const pct = filteredQuestions.length ? Math.round((answeredFiltered / filteredQuestions.length) * 100) : 0;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+            document.getElementById('progress-percent').textContent = `${pct}% مكتمل`;
+
+            updateCounts();
+        }
+
+        function renderQuestion() {
+            const emptyState = document.getElementById('empty-state');
+            const quizContent = document.getElementById('quiz-content');
+
+            if (filteredQuestions.length === 0) {
+                emptyState.classList.remove('hidden');
+                quizContent.classList.add('hidden');
+                document.getElementById('question-indicator').textContent = '0 أسئلة';
+                updateStats();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            quizContent.classList.remove('hidden');
+
+            const q = filteredQuestions[currentIndex];
+            const answersMap = getActiveAnswers();
+            document.getElementById('question-indicator').textContent = `السؤال ${currentIndex + 1} من ${filteredQuestions.length}`;
+            document.getElementById('question-num-badge').textContent = q.type === 'mcq'
+                ? `Part A • Q${q.id.slice(1)}`
+                : `Part B • Q${q.id.slice(1)}`;
+
+            const badge = document.getElementById('question-type-badge');
+            if (q.type === 'mcq') {
+                badge.textContent = 'اختيار من متعدد (MCQ)';
+                badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
+            } else {
+                badge.textContent = 'صح أم خطأ (True / False)';
+                badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+            }
+
+            const qTextEl = document.getElementById('question-text');
+            qTextEl.innerHTML = q.q;
+
+            const optsContainer = document.getElementById('options-container');
+            const selected = answersMap[q.id];
+            const isAnswered = selected !== undefined;
+
+            if (q.type === 'mcq') {
+                optsContainer.className = 'mcq-grid mb-6';
+                optsContainer.innerHTML = ['a', 'b', 'c', 'd'].map(key => {
+                    let stateClasses = 'bg-slate-50 border-slate-200 text-slate-800 hover:bg-sky-50/60';
+                    let badgeClasses = 'bg-white text-sky-700 border-slate-300';
+
+                    if (isAnswered) {
+                        if (key === q.ans) {
+                            stateClasses = 'bg-emerald-50 border-emerald-500 text-emerald-900 ring-1 ring-emerald-500/40';
+                            badgeClasses = 'bg-emerald-600 text-white border-emerald-600';
+                        } else if (key === selected && selected !== q.ans) {
+                            stateClasses = 'bg-rose-50 border-rose-500 text-rose-900 ring-1 ring-rose-500/40';
+                            badgeClasses = 'bg-rose-600 text-white border-rose-600';
+                        } else {
+                            stateClasses = 'bg-slate-50/50 border-slate-200 text-slate-400 opacity-75';
+                        }
+                    }
+
+                    return `
+                        <button onclick="selectAnswer('${key}')" ${isAnswered ? 'disabled' : ''}
+                            class="option-btn ltr-text flex items-start gap-2.5 sm:gap-3 p-3 sm:p-4 rounded-xl border-2 text-left w-full overflow-x-auto ${stateClasses}">
+                            <span class="shrink-0 w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-extrabold uppercase ${badgeClasses}">
+                                ${key}
+                            </span>
+                            <span class="text-xs sm:text-base leading-snug pt-0.5 break-words flex-1">${q.opts[key]}</span>
+                        </button>
+                    `;
+                }).join('');
+            } else {
+                optsContainer.className = 'tf-grid mb-6';
+                const tfItems = [
+                    { key: 'T', label: 'True (صح)', icon: '✓' },
+                    { key: 'F', label: 'False (خطأ)', icon: '✗' }
+                ];
+                optsContainer.innerHTML = tfItems.map(item => {
+                    let stateClasses = 'bg-slate-50 border-slate-200 text-slate-800 hover:bg-sky-50/60';
+                    if (isAnswered) {
+                        if (item.key === q.ans) {
+                            stateClasses = 'bg-emerald-50 border-emerald-500 text-emerald-800 ring-1 ring-emerald-500/40';
+                        } else if (item.key === selected && selected !== q.ans) {
+                            stateClasses = 'bg-rose-50 border-rose-500 text-rose-800 ring-1 ring-rose-500/40';
+                        } else {
+                            stateClasses = 'bg-slate-50/50 border-slate-200 text-slate-400 opacity-75';
+                        }
+                    }
+                    return `
+                        <button onclick="selectAnswer('${item.key}')" ${isAnswered ? 'disabled' : ''}
+                            class="option-btn flex items-center justify-center gap-2.5 p-4 rounded-xl border-2 font-bold text-base sm:text-lg ${stateClasses}">
+                            <span class="text-xl">${item.icon}</span>
+                            <span>${item.label}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            const fbBox = document.getElementById('feedback-box');
+            if (isAnswered) {
+                fbBox.classList.remove('hidden');
+                if (selected === q.ans) {
+                    fbBox.className = 'rounded-xl p-3.5 mb-5 text-sm font-bold flex items-center gap-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800';
+                    fbBox.innerHTML = `<span class="text-lg">✓</span> إجابة صحيحة! أحسنت (+0.7 درجة).`;
+                } else {
+                    const correctText = q.type === 'mcq' ? `(${q.ans.toUpperCase()})` : (q.ans === 'T' ? 'True (صح)' : 'False (خطأ)');
+                    fbBox.className = 'rounded-xl p-3.5 mb-5 text-sm font-bold flex items-center gap-2.5 bg-rose-50 border border-rose-200 text-rose-800';
+                    fbBox.innerHTML = `<span class="text-lg">✗</span> إجابة خاطئة. الإجابة الصحيحة هي: <span class="ltr-text underline">${correctText}</span>`;
+                }
+            } else {
+                fbBox.classList.add('hidden');
+            }
+
+            document.getElementById('btn-prev').disabled = currentIndex === 0;
+            document.getElementById('btn-next').disabled = currentIndex === filteredQuestions.length - 1;
+
+            renderMath(qTextEl);
+            renderMath(optsContainer);
+
+            updateStats();
+            renderNavigator();
+        }
+
+        function selectAnswer(choice) {
+            const q = filteredQuestions[currentIndex];
+            const answersMap = getActiveAnswers();
+            if (answersMap[q.id] !== undefined) return;
+            answersMap[q.id] = choice;
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            if (currentIndex < filteredQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function jumpTo(idx) {
+            currentIndex = idx;
+            renderQuestion();
+        }
+
+        function toggleNavigator() {
+            document.getElementById('navigator-panel').classList.toggle('hidden');
+        }
+
+        function renderNavigator() {
+            const grid = document.getElementById('navigator-grid');
+            const answersMap = getActiveAnswers();
+            grid.innerHTML = filteredQuestions.map((q, idx) => {
+                const ans = answersMap[q.id];
+                let cls = 'bg-slate-100 text-slate-700 border-slate-200';
+                if (ans !== undefined) {
+                    cls = ans === q.ans
+                        ? 'bg-emerald-500 text-white border-emerald-600'
+                        : 'bg-rose-500 text-white border-rose-600';
+                }
+                if (idx === currentIndex) {
+                    cls += ' ring-2 ring-sky-500 ring-offset-1 ring-offset-white';
+                }
+                return `
+                    <button onclick="jumpTo(${idx})" class="nav-dot h-8 rounded-lg border text-[11px] font-bold flex items-center justify-center ${cls}">
+                        ${q.id}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function resetQuiz() {
+            const answersMap = getActiveAnswers();
+            filteredQuestions.forEach(q => {
+                delete answersMap[q.id];
+            });
+            if (currentFilter === 'wrong') {
+                setFilter('all');
+                return;
+            }
+            if (currentFilter === 'random' && isRandomExamActive) {
+                openRandomSetup();
+                return;
+            }
+            currentIndex = 0;
+            renderQuestion();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') nextQuestion();
+            else if (e.key === 'ArrowRight') prevQuestion();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateCounts();
+            renderQuestion();
+        });
+    </script>
+</body>
+</html>
